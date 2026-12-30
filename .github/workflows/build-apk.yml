@@ -1,0 +1,107 @@
+name: CepIndeks APK Derle
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depo dosyalarını al
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK araçlarını bul
+        id: sdk
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK/build-tools" ] || [ ! -d "$SDK/platforms" ]; then
+            echo "Android SDK bulunamadı: $SDK"
+            exit 1
+          fi
+          BT_VER=$(ls -1 "$SDK/build-tools" | sort -V | tail -n 1)
+          BUILD_TOOLS="$SDK/build-tools/$BT_VER"
+          ANDROID_JAR=$(find "$SDK/platforms" -maxdepth 2 -name "android.jar" | sort -V | tail -n 1)
+          if [ -z "$ANDROID_JAR" ] || [ ! -x "$BUILD_TOOLS/aapt2" ]; then
+            echo "aapt2 veya android.jar bulunamadı"
+            ls -la "$SDK/build-tools" || true
+            ls -la "$SDK/platforms" || true
+            exit 1
+          fi
+          echo "BUILD_TOOLS=$BUILD_TOOLS" >> "$GITHUB_OUTPUT"
+          echo "ANDROID_JAR=$ANDROID_JAR" >> "$GITHUB_OUTPUT"
+          echo "Kullanılan build-tools: $BUILD_TOOLS"
+          echo "Kullanılan platform: $ANDROID_JAR"
+
+      - name: CepIndeks APK derle ve imzala
+        env:
+          BUILD_TOOLS: ${{ steps.sdk.outputs.BUILD_TOOLS }}
+          ANDROID_JAR: ${{ steps.sdk.outputs.ANDROID_JAR }}
+        run: |
+          set -euo pipefail
+          rm -rf build CepIndeks.apk
+          mkdir -p build/gen build/classes build/dex
+
+          "$BUILD_TOOLS/aapt2" compile \
+            --dir app/src/main/res \
+            -o build/res.zip
+
+          "$BUILD_TOOLS/aapt2" link \
+            -I "$ANDROID_JAR" \
+            --manifest app/src/main/AndroidManifest.xml \
+            -A app/src/main/assets \
+            --java build/gen \
+            -o build/unsigned.apk \
+            --auto-add-overlay \
+            build/res.zip
+
+          JAVA_SRCS=$(find build/gen app/src/main/java -name "*.java")
+          javac -source 11 -target 11 -encoding UTF-8 \
+            -classpath "$ANDROID_JAR" \
+            -d build/classes \
+            $JAVA_SRCS
+
+          CLASS_FILES=$(find build/classes -name "*.class")
+          "$BUILD_TOOLS/d8" \
+            --lib "$ANDROID_JAR" \
+            --min-api 24 \
+            --output build/dex \
+            $CLASS_FILES
+
+          zip -q -j -u build/unsigned.apk build/dex/classes.dex
+
+          "$BUILD_TOOLS/zipalign" -f -p 4 \
+            build/unsigned.apk build/aligned.apk
+
+          keytool -genkeypair -keystore build/debug.keystore \
+            -storepass cepindeks123 -alias cepindeks -keypass cepindeks123 \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=CepIndeks,OU=Mobile,O=CepIndeks,L=Unye,S=Ordu,C=TR"
+
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks build/debug.keystore \
+            --ks-key-alias cepindeks \
+            --ks-pass pass:cepindeks123 \
+            --key-pass pass:cepindeks123 \
+            --out CepIndeks.apk \
+            build/aligned.apk
+
+          "$BUILD_TOOLS/apksigner" verify --verbose CepIndeks.apk
+          ls -lh CepIndeks.apk
+
+      - name: CepIndeks.apk dosyasını indirilebilir olarak yükle
+        uses: actions/upload-artifact@v4
+        with:
+          name: CepIndeks-APK
+          path: CepIndeks.apk
+          retention-days: 30
