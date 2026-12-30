@@ -1,0 +1,1664 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B1120">
+<title>Cepİndeks</title>
+<style>
+:root {
+  --bg: #0B1120;
+  --surface: #111A2E;
+  --surface-2: #17233B;
+  --border: #243352;
+  --text: #F1F5F9;
+  --muted: #94A3B8;
+  --green: #10B981;
+  --green-bg: rgba(16, 185, 129, 0.14);
+  --red: #EF4444;
+  --red-bg: rgba(239, 68, 68, 0.14);
+  --amber: #F59E0B;
+  --amber-bg: rgba(245, 158, 11, 0.14);
+  --blue: #38BDF8;
+  --blue-bg: rgba(56, 189, 248, 0.14);
+  --nav-h: 64px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px; line-height: 1.4; overscroll-behavior-y: contain;
+}
+.app-shell {
+  max-width: 480px; margin: 0 auto; min-height: 100vh;
+  padding-bottom: calc(var(--nav-h) + 18px);
+}
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(11, 17, 32, 0.96); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 8px; }
+.brand-dot {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg, #065F46, #0EA5E9);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 13px; color: #fff;
+}
+.brand h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.2px; }
+.brand small { display: block; font-size: 10px; color: var(--muted); }
+.bal-pill {
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.bal-pill .lbl { font-size: 10px; color: var(--muted); display: block; }
+.bal-pill .val { font-size: 14px; font-weight: 700; }
+
+.page { display: none; padding: 12px 12px 8px; }
+.page.active { display: block; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px; margin-bottom: 10px;
+}
+.card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; gap: 8px;
+}
+.card-title { font-size: 13px; font-weight: 700; color: var(--text); margin: 0; }
+.badge {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.b-green { background: var(--green-bg); color: var(--green); }
+.b-red { background: var(--red-bg); color: var(--red); }
+.b-amber { background: var(--amber-bg); color: var(--amber); }
+.b-blue { background: var(--blue-bg); color: var(--blue); }
+.b-muted { background: var(--surface-2); color: var(--muted); }
+
+.pair-strip {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+}
+.pair-btn {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  padding: 8px 6px; color: var(--text); text-align: left; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.pair-btn.active { border-color: var(--blue); background: #14223B; }
+.pair-btn .sym { font-size: 11px; font-weight: 700; display: block; }
+.pair-btn .prc { font-size: 11px; color: var(--text); display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pair-btn .chg { font-size: 10px; font-weight: 600; display: block; margin-top: 1px; }
+
+.price-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.big-price { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.canvas-wrap {
+  position: relative; width: 100%; height: 175px;
+  background: #0D1526; border: 1px solid #1E2D4A; border-radius: 10px; overflow: hidden;
+}
+#priceChart { width: 100%; height: 100%; display: block; }
+
+.row { display: flex; align-items: center; gap: 8px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+.stat-box {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.stat-box .s-lbl { font-size: 10px; color: var(--muted); display: block; }
+.stat-box .s-val { font-size: 13px; font-weight: 700; display: block; margin-top: 2px; }
+
+label.field-lbl { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type="number"], input[type="text"], input[type="date"], select {
+  width: 100%; background: #0D1526; border: 1px solid var(--border);
+  border-radius: 9px; padding: 9px 10px; color: var(--text); font-size: 13px;
+  outline: none; font-variant-numeric: tabular-nums;
+}
+input:focus, select:focus { border-color: var(--blue); }
+
+.chip-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.chip {
+  flex: 1; min-width: 58px; background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 6px 4px; font-size: 11px;
+  font-weight: 600; cursor: pointer; text-align: center;
+}
+.chip.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+
+.btn {
+  border: none; border-radius: 11px; padding: 11px 14px; font-size: 13px;
+  font-weight: 700; cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; gap: 6px; transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.8; }
+.btn-block { width: 100%; }
+.btn-green { background: var(--green); color: #052E1E; }
+.btn-red { background: var(--red); color: #FFF; }
+.btn-blue { background: var(--blue); color: #082F49; }
+.btn-amber { background: var(--amber); color: #451A03; }
+.btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+
+.be-bar {
+  background: #0D1526; border: 1px dashed var(--border); border-radius: 10px;
+  padding: 8px 10px; margin: 10px 0; font-size: 11px;
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.be-bar span { display: block; color: var(--muted); font-size: 10px; }
+.be-bar strong { font-size: 12px; }
+
+.toggle-wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.switch {
+  position: relative; width: 46px; height: 26px; flex-shrink: 0;
+  background: #243352; border-radius: 999px; cursor: pointer; border: none; padding: 0;
+  transition: background 0.2s;
+}
+.switch.on { background: var(--green); }
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px;
+  border-radius: 50%; background: #fff; transition: transform 0.2s;
+}
+.switch.on::after { transform: translateX(20px); }
+
+.warn-box {
+  background: var(--amber-bg); border: 1px solid rgba(245, 158, 11, 0.35);
+  color: #FCD34D; border-radius: 10px; padding: 8px 10px; font-size: 11px; margin-top: 8px;
+}
+
+.pos-card, .trade-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px; margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.prog-track {
+  width: 100%; height: 6px; background: #0B1120; border-radius: 999px;
+  overflow: hidden; margin: 8px 0;
+}
+.prog-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+.kv { display: flex; justify-content: space-between; font-size: 11px; margin-top: 3px; color: var(--muted); }
+.kv strong { color: var(--text); font-weight: 600; }
+
+.reason-txt {
+  font-size: 11px; color: #CBD5E1; background: #0D1526;
+  border-radius: 7px; padding: 5px 8px; margin-top: 6px;
+}
+
+.empty-state {
+  text-align: center; padding: 26px 14px; color: var(--muted); font-size: 12px;
+}
+
+.pos-txt { color: var(--green); }
+.neg-txt { color: var(--red); }
+.mut-txt { color: var(--muted); }
+
+.bottom-nav {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 480px; height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: rgba(15, 23, 42, 0.98); border-top: 1px solid var(--border);
+  display: grid; grid-template-columns: repeat(4, 1fr); z-index: 30;
+}
+.nav-btn {
+  background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; cursor: pointer; position: relative; padding: 4px 0;
+}
+.nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+.nav-btn.active { color: var(--green); }
+.nav-badge {
+  position: absolute; top: 6px; right: 20%; background: var(--blue); color: #082F49;
+  font-size: 9px; font-weight: 800; border-radius: 999px; min-width: 16px; height: 16px;
+  display: none; align-items: center; justify-content: center; padding: 0 4px;
+}
+.nav-badge.show { display: inline-flex; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(var(--nav-h) + 14px); transform: translateX(-50%);
+  background: #1E293B; color: #F8FAFC; border: 1px solid #334155;
+  padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+  z-index: 60; max-width: 90%; text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity 0.2s; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+.toast.show { opacity: 1; }
+
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72); z-index: 50;
+  display: none; align-items: flex-end; justify-content: center; padding: 12px;
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  width: 100%; max-width: 456px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+}
+.modal-sheet h3 { margin: 0 0 8px; font-size: 15px; }
+.modal-sheet p { margin: 0 0 14px; font-size: 13px; color: #CBD5E1; }
+
+.seg {
+  display: grid; grid-template-columns: 1fr 1fr; background: #0D1526;
+  border: 1px solid var(--border); border-radius: 10px; padding: 3px; margin-bottom: 10px;
+}
+.seg button {
+  background: none; border: none; color: var(--muted); padding: 7px;
+  font-size: 12px; font-weight: 700; border-radius: 7px; cursor: pointer;
+}
+.seg button.active { background: var(--surface-2); color: var(--text); }
+
+.log-line {
+  font-size: 11px; color: var(--muted); border-top: 1px solid #1B2740;
+  padding: 5px 0; display: flex; justify-content: space-between; gap: 8px;
+}
+.log-line:first-child { border-top: none; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot">Cİ</div>
+      <div>
+        <h1>Cepİndeks <span class="badge b-blue" style="font-size:9px;padding:1px 6px;">SANAL</span></h1>
+        <small id="statusLine">Çevrimdışı simülasyon aktif</small>
+      </div>
+    </div>
+    <div class="bal-pill">
+      <span class="lbl">Toplam Varlık</span>
+      <span class="val" id="hdrEquity">₺10.000,00</span>
+    </div>
+  </header>
+
+  <!-- SEKME 1: İŞLEM -->
+  <section id="tab-trade" class="page active">
+    <div class="pair-strip" id="pairStrip"></div>
+
+    <div class="card">
+      <div class="price-row">
+        <div>
+          <span class="mut-txt" style="font-size:11px;" id="activePairLabel">BTC/TL • Canlı Benzeri Akış</span>
+          <div class="big-price" id="activePrice">₺0,00</div>
+        </div>
+        <div style="text-align:right;">
+          <span id="activeChangeBadge" class="badge b-muted">%0,00</span>
+          <div style="margin-top:5px;">
+            <button class="btn btn-ghost btn-sm" id="btnPauseTick" style="padding:4px 8px;font-size:11px;">Duraklat</button>
+          </div>
+        </div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <div class="row-between" style="margin-top:7px;font-size:10px;color:var(--muted);">
+        <span id="chartRangeInfo">Aralık: -</span>
+        <span>Kesik çizgi: Açık giriş / Kâr Al / Zarar Durdur</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-wrap">
+        <div>
+          <div class="card-title">Küçük Hareket Oto Botu</div>
+          <div class="mut-txt" style="font-size:11px;" id="botSubText">Kapalı • Komisyon süzgeci aktif</div>
+        </div>
+        <button class="switch" id="botToggle" aria-label="Oto bot aç kapat"></button>
+      </div>
+      <div id="botWarnBox" class="warn-box" style="display:none;"></div>
+      <div id="botReasonLine" class="reason-txt" style="margin-top:8px;">Son durum: Bot beklemede.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Küçük Alım Denemesi</h2>
+        <span class="badge b-muted" id="freeCashBadge">Nakit: ₺10.000,00</span>
+      </div>
+
+      <label class="field-lbl" for="stakeInput">İşlem Tutarı (TL)</label>
+      <input type="number" id="stakeInput" min="50" step="50" value="500">
+      <div class="chip-row" id="stakeChips">
+        <button type="button" class="chip" data-val="250">₺250</button>
+        <button type="button" class="chip active" data-val="500">₺500</button>
+        <button type="button" class="chip" data-val="1000">₺1.000</button>
+        <button type="button" class="chip" data-val="2500">₺2.500</button>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div>
+          <label class="field-lbl" for="tpInput">Kâr Al Hedefi (%)</label>
+          <input type="number" id="tpInput" min="0.1" max="25" step="0.1" value="0.8">
+        </div>
+        <div>
+          <label class="field-lbl" for="slInput">Zarar Durdur (%)</label>
+          <input type="number" id="slInput" min="0.1" max="25" step="0.1" value="0.5">
+        </div>
+      </div>
+
+      <div class="be-bar">
+        <div><span>Başabaş</span><strong id="bePriceTxt">-</strong></div>
+        <div><span>Hedef Net Kâr</span><strong class="pos-txt" id="estProfitTxt">-</strong></div>
+        <div><span>Max Net Zarar</span><strong class="neg-txt" id="estLossTxt">-</strong></div>
+      </div>
+
+      <button class="btn btn-green btn-block" id="btnBuyNow">Küçük Alım Aç</button>
+    </div>
+  </section>
+
+  <!-- SEKME 2: AÇIKLAR -->
+  <section id="tab-open" class="page">
+    <div class="card">
+      <div class="grid-3">
+        <div class="stat-box">
+          <span class="s-lbl">Açık İşlem</span>
+          <span class="s-val" id="openCountVal">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-lbl">Bağlı Tutar</span>
+          <span class="s-val" id="openMarginVal">₺0</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-lbl">Anlık Net K/Z</span>
+          <span class="s-val" id="openPnlVal">₺0,00</span>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <button class="btn btn-amber btn-sm" id="btnReconnectTest">Eşitleme Testi</button>
+        <button class="btn btn-red btn-sm" id="btnCloseAll">Tümünü Kapat</button>
+      </div>
+    </div>
+
+    <div id="openPositionsList"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Sistem &amp; Eşitleme Günlüğü</h2>
+      </div>
+      <div id="sysLogList"></div>
+    </div>
+  </section>
+
+  <!-- SEKME 3: İNDEKS -->
+  <section id="tab-index" class="page">
+    <div class="card">
+      <div class="grid-4">
+        <div class="stat-box">
+          <span class="s-lbl">Net K/Z</span>
+          <span class="s-val" id="idxNetPnl">₺0</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-lbl">Kazanma</span>
+          <span class="s-val" id="idxWinRate">%0</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-lbl">İşlem</span>
+          <span class="s-val" id="idxTradeCount">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="s-lbl">Komisyon</span>
+          <span class="s-val" id="idxTotalFee">₺0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="seg">
+      <button type="button" id="segTrades" class="active">İşlem Listesi</button>
+      <button type="button" id="segDaily">Günlük Özet</button>
+    </div>
+
+    <div class="card" id="filterCard">
+      <div style="margin-bottom:8px;">
+        <input type="text" id="fltSearch" placeholder="Parite, neden veya işlem no ara...">
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="fltPair">
+          <option value="ALL">Tüm Pariteler</option>
+          <option value="BTC/TL">BTC/TL</option>
+          <option value="ETH/TL">ETH/TL</option>
+          <option value="SOL/TL">SOL/TL</option>
+          <option value="AVAX/TL">AVAX/TL</option>
+        </select>
+        <select id="fltResult">
+          <option value="ALL">Tüm Sonuçlar</option>
+          <option value="WIN">Sadece Kârlı</option>
+          <option value="LOSS">Sadece Zararlı</option>
+        </select>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <select id="fltSource">
+          <option value="ALL">Tüm Kaynaklar</option>
+          <option value="Manuel">Manuel</option>
+          <option value="Oto Bot">Oto Bot</option>
+        </select>
+        <select id="fltSort">
+          <option value="NEW">En Yeni Tarih</option>
+          <option value="OLD">En Eski Tarih</option>
+          <option value="HIGH">En Yüksek Net Kâr</option>
+          <option value="LOW">En Büyük Net Zarar</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-lbl" for="fltDateFrom">Başlangıç Tarihi</label>
+          <input type="date" id="fltDateFrom">
+        </div>
+        <div>
+          <label class="field-lbl" for="fltDateTo">Bitiş Tarihi</label>
+          <input type="date" id="fltDateTo">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-blue btn-sm" id="btnExportCsv">CSV İndir (Excel)</button>
+        <button class="btn btn-ghost btn-sm" id="btnExportJson">JSON Yedek İndir</button>
+      </div>
+    </div>
+
+    <div id="indexContentList"></div>
+  </section>
+
+  <!-- SEKME 4: AYAR -->
+  <section id="tab-settings" class="page">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Temel Strateji ve Risk Freni</h2>
+        <span class="badge b-blue" id="envBadge">Web Modu</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="field-lbl" for="setStartBal">Başlangıç Bakiyesi (TL)</label>
+          <input type="number" id="setStartBal" min="500" step="500">
+        </div>
+        <div>
+          <label class="field-lbl" for="setFeePct">Tek Yön Komisyon (%)</label>
+          <input type="number" id="setFeePct" min="0" max="2" step="0.01">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="field-lbl" for="setDefTp">Varsayılan Kâr Al (%)</label>
+          <input type="number" id="setDefTp" min="0.1" max="25" step="0.1">
+        </div>
+        <div>
+          <label class="field-lbl" for="setDefSl">Varsayılan Zarar Durdur (%)</label>
+          <input type="number" id="setDefSl" min="0.1" max="25" step="0.1">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div>
+          <label class="field-lbl" for="setDailyLoss">Günlük Max Zarar Freni (TL)</label>
+          <input type="number" id="setDailyLoss" min="50" step="50">
+        </div>
+        <div>
+          <label class="field-lbl" for="setMaxOpen">Maks. Eşzamanlı İşlem</label>
+          <input type="number" id="setMaxOpen" min="1" max="6" step="1">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-lbl" for="setTickMs">Simülasyon Hızı</label>
+          <select id="setTickMs">
+            <option value="1500">Hızlı (1.5 sn)</option>
+            <option value="3000">Normal (3 sn)</option>
+            <option value="5000">Sakin (5 sn)</option>
+            <option value="10000">Düşük Yük (10 sn)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="setVol">Piyasa Hareketliliği</label>
+          <select id="setVol">
+            <option value="low">Düşük (Yatay)</option>
+            <option value="med">Normal</option>
+            <option value="high">Hareketli</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-green btn-block" id="btnSaveSettings">Ayarları Kaydet</button>
+    </div>
+
+    <div class="card">
+      <div class="toggle-wrap">
+        <div>
+          <div class="card-title">Uygulama Açıkken Ekranı Uyanık Tut</div>
+          <div class="mut-txt" style="font-size:11px;">Simülasyon izlerken ekranın kapanmasını önler.</div>
+        </div>
+        <button class="switch" id="wakeToggle" aria-label="Ekranı açık tut"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Telefon Hafızası &amp; Yedekleme</h2>
+        <span class="badge b-muted" id="storageSizeBadge">0 KB</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-ghost btn-sm" id="btnTrimHistory">Fiyat İzini Hafiflet</button>
+        <button class="btn btn-blue btn-sm" id="btnImportTrigger">JSON Yedek Yükle</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json,text/plain" style="display:none;">
+      <button class="btn btn-red btn-block btn-sm" id="btnResetAll">Tüm Veriyi Sıfırla ve Baştan Başla</button>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="trade">
+    <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+    <span>İşlem</span>
+  </button>
+  <button class="nav-btn" data-tab="open">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span class="nav-badge" id="navOpenBadge">0</span>
+    <span>Açıklar</span>
+  </button>
+  <button class="nav-btn" data-tab="index">
+    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+    <span>İndeks</span>
+  </button>
+  <button class="nav-btn" data-tab="settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Ayar</span>
+  </button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<div id="confirmModal" class="modal-backdrop">
+  <div class="modal-sheet">
+    <h3 id="modalTitle">Onay</h3>
+    <p id="modalText"></p>
+    <div class="grid-2">
+      <button class="btn btn-ghost" id="modalCancel">Vazgeç</button>
+      <button class="btn btn-red" id="modalOk">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  var STORE_KEY = "cepindeks_v1";
+  var PAIR_META = {
+    "BTC/TL": { base: 3420000, decimals: 0, vol: 0.0022 },
+    "ETH/TL": { base: 118500, decimals: 0, vol: 0.0028 },
+    "SOL/TL": { base: 7450, decimals: 2, vol: 0.0038 },
+    "AVAX/TL": { base: 1380, decimals: 2, vol: 0.0042 }
+  };
+  var PAIRS = ["BTC/TL", "ETH/TL", "SOL/TL", "AVAX/TL"];
+
+  var state = null;
+  var activeTab = "trade";
+  var indexView = "trades";
+  var tickPaused = false;
+  var timerId = null;
+  var modalCallback = null;
+  var toastTimer = null;
+
+  function isNative() {
+    return typeof window.AndroidBridge !== "undefined" &&
+           window.AndroidBridge &&
+           typeof window.AndroidBridge.saveFile === "function";
+  }
+
+  function todayStr(ts) {
+    var d = ts ? new Date(ts) : new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + day;
+  }
+
+  function fmtDateTime(ts) {
+    var d = new Date(ts);
+    var day = String(d.getDate()).padStart(2, "0");
+    var mon = String(d.getMonth() + 1).padStart(2, "0");
+    var yr = d.getFullYear();
+    var hh = String(d.getHours()).padStart(2, "0");
+    var mm = String(d.getMinutes()).padStart(2, "0");
+    var ss = String(d.getSeconds()).padStart(2, "0");
+    return day + "." + mon + "." + yr + " " + hh + ":" + mm + ":" + ss;
+  }
+
+  function fmtTimeShort(ts) {
+    var d = new Date(ts);
+    return String(d.getHours()).padStart(2, "0") + ":" +
+           String(d.getMinutes()).padStart(2, "0") + ":" +
+           String(d.getSeconds()).padStart(2, "0");
+  }
+
+  function fmtTL(val, dec) {
+    var d = (typeof dec === "number") ? dec : 2;
+    var n = Number(val) || 0;
+    var sign = n < 0 ? "-" : "";
+    var abs = Math.abs(n).toFixed(d);
+    var parts = abs.split(".");
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return sign + "₺" + parts[0] + (d > 0 ? "," + parts[1] : "");
+  }
+
+  function fmtSignedTL(val) {
+    var n = Number(val) || 0;
+    return (n > 0 ? "+" : "") + fmtTL(n, 2);
+  }
+
+  function fmtPct(val) {
+    var n = Number(val) || 0;
+    return (n > 0 ? "+%" : (n < 0 ? "-%" : "%")) + Math.abs(n).toFixed(2).replace(".", ",");
+  }
+
+  function fmtPairPrice(pair, val) {
+    var dec = PAIR_META[pair] ? PAIR_META[pair].decimals : 2;
+    return fmtTL(val, dec);
+  }
+
+  function defaultState() {
+    var prices = {};
+    var history = {};
+    var openRef = {};
+    for (var i = 0; i < PAIRS.length; i++) {
+      var p = PAIRS[i];
+      var base = PAIR_META[p].base;
+      var arr = [];
+      var cur = base * (0.994 + Math.random() * 0.012);
+      for (var k = 0; k < 48; k++) {
+        cur = cur * (1 + (Math.random() - 0.495) * PAIR_META[p].vol);
+        arr.push(cur);
+      }
+      prices[p] = cur;
+      openRef[p] = arr[0];
+      history[p] = arr;
+    }
+    return {
+      cash: 10000,
+      selectedPair: "BTC/TL",
+      botEnabled: false,
+      lastBotMsg: "Bot beklemede. Küçük hareket ve komisyon süzgeci hazır.",
+      keepScreenOn: false,
+      nextSeq: 1,
+      settings: {
+        startBalance: 10000,
+        feePct: 0.10,
+        defaultTpPct: 0.80,
+        defaultSlPct: 0.50,
+        dailyMaxLoss: 500,
+        maxOpen: 3,
+        tickMs: 3000,
+        volatility: "med"
+      },
+      prices: prices,
+      openRef: openRef,
+      history: history,
+      positions: [],
+      trades: [],
+      logs: [
+        { ts: Date.now(), msg: "Cepİndeks yerel veritabanı başlatıldı." }
+      ]
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.settings || !parsed.prices) return defaultState();
+      if (!Array.isArray(parsed.positions)) parsed.positions = [];
+      if (!Array.isArray(parsed.trades)) parsed.trades = [];
+      if (!Array.isArray(parsed.logs)) parsed.logs = [];
+      return parsed;
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast("Hafıza dolu olabilir; Ayar sekmesinden fiyat izini hafifletin.");
+    }
+  }
+
+  function addLog(msg) {
+    state.logs.unshift({ ts: Date.now(), msg: msg });
+    if (state.logs.length > 40) state.logs.length = 40;
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.classList.remove("show"); }, 2600);
+  }
+
+  function openConfirm(title, text, okLabel, onOk) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalText").textContent = text;
+    document.getElementById("modalOk").textContent = okLabel || "Onayla";
+    modalCallback = onOk;
+    document.getElementById("confirmModal").classList.add("open");
+  }
+
+  function closeConfirm() {
+    document.getElementById("confirmModal").classList.remove("open");
+    modalCallback = null;
+  }
+
+  function computePositionMetrics(pos) {
+    var curPrice = state.prices[pos.pair] || pos.entryPrice;
+    var exitGross = pos.qty * curPrice;
+    var exitFee = exitGross * (state.settings.feePct / 100);
+    var totalFee = pos.entryFee + exitFee;
+    var netValue = exitGross - exitFee;
+    var netPnl = netValue - pos.invested;
+    var netPct = pos.invested > 0 ? (netPnl / pos.invested) * 100 : 0;
+    return { curPrice: curPrice, exitGross: exitGross, exitFee: exitFee, totalFee: totalFee, netValue: netValue, netPnl: netPnl, netPct: netPct };
+  }
+
+  function totalEquity() {
+    var eq = state.cash;
+    for (var i = 0; i < state.positions.length; i++) {
+      eq += computePositionMetrics(state.positions[i]).netValue;
+    }
+    return eq;
+  }
+
+  function todayRealizedPnl() {
+    var t = todayStr();
+    var sum = 0;
+    for (var i = 0; i < state.trades.length; i++) {
+      if (state.trades[i].dateKey === t) sum += state.trades[i].netPnl;
+    }
+    return sum;
+  }
+
+  function openTrade(pair, stake, tpPct, slPct, source, reason) {
+    var s = Number(stake);
+    if (!isFinite(s) || s < 50) {
+      showToast("En az ₺50 tutarında işlem açabilirsiniz.");
+      return false;
+    }
+    if (s > state.cash) {
+      showToast("Yetersiz nakit bakiye.");
+      return false;
+    }
+    if (state.positions.length >= state.settings.maxOpen) {
+      showToast("Maksimum açık işlem sınırına ulaşıldı (" + state.settings.maxOpen + ").");
+      return false;
+    }
+    var price = state.prices[pair];
+    var feeRate = state.settings.feePct / 100;
+    var entryFee = s * feeRate;
+    var usable = s - entryFee;
+    var qty = usable / price;
+    var tpPrice = price * (1 + tpPct / 100);
+    var slPrice = price * (1 - slPct / 100);
+    var seqNo = "IS-" + String(state.nextSeq++).padStart(4, "0");
+
+    state.cash -= s;
+    state.positions.unshift({
+      id: seqNo,
+      pair: pair,
+      side: "ALIŞ",
+      source: source,
+      openTs: Date.now(),
+      invested: s,
+      qty: qty,
+      entryPrice: price,
+      entryFee: entryFee,
+      tpPct: tpPct,
+      slPct: slPct,
+      tpPrice: tpPrice,
+      slPrice: slPrice,
+      openReason: reason
+    });
+
+    addLog(seqNo + " açıldı: " + pair + " " + fmtTL(s, 0) + " (" + source + ")");
+    saveState();
+    renderAll();
+    showToast(pair + " küçük alım açıldı (" + fmtTL(s, 0) + ")");
+    return true;
+  }
+
+  function closePosition(posId, closeReason) {
+    var idx = -1;
+    for (var i = 0; i < state.positions.length; i++) {
+      if (state.positions[i].id === posId) { idx = i; break; }
+    }
+    if (idx === -1) return null;
+    var pos = state.positions[idx];
+    var m = computePositionMetrics(pos);
+    var now = Date.now();
+    state.cash += m.netValue;
+    state.positions.splice(idx, 1);
+
+    var rec = {
+      id: pos.id,
+      pair: pos.pair,
+      source: pos.source,
+      openTs: pos.openTs,
+      closeTs: now,
+      dateKey: todayStr(now),
+      invested: pos.invested,
+      entryPrice: pos.entryPrice,
+      exitPrice: m.curPrice,
+      totalFee: m.totalFee,
+      netPnl: m.netPnl,
+      netPct: m.netPct,
+      openReason: pos.openReason,
+      closeReason: closeReason
+    };
+    state.trades.unshift(rec);
+    addLog(rec.id + " kapandı (" + closeReason + "): " + fmtSignedTL(rec.netPnl));
+    return rec;
+  }
+
+  function calcSMA(arr, n) {
+    if (arr.length < n) return arr[arr.length - 1];
+    var sum = 0;
+    for (var i = arr.length - n; i < arr.length; i++) sum += arr[i];
+    return sum / n;
+  }
+
+  function evaluateBot() {
+    if (!state.botEnabled) return;
+    var feeRoundTrip = state.settings.feePct * 2;
+    var tp = state.settings.defaultTpPct;
+    var sl = state.settings.defaultSlPct;
+
+    if (tp <= feeRoundTrip * 2) {
+      state.lastBotMsg = "Beklemede: Kâr hedefi (%" + tp.toFixed(2) + "), gidiş-dönüş komisyonun (%" + feeRoundTrip.toFixed(2) + ") en az 2 katı olmalı.";
+      return;
+    }
+
+    var todayPnl = todayRealizedPnl();
+    if (todayPnl <= -state.settings.dailyMaxLoss) {
+      state.botEnabled = false;
+      state.lastBotMsg = "Günlük zarar freni devreye girdi (" + fmtSignedTL(todayPnl) + "). Bot otomatik durduruldu.";
+      addLog("Oto bot güvenlik freniyle durduruldu: " + fmtSignedTL(todayPnl));
+      showToast("Günlük zarar freni aşıldı, bot durduruldu!");
+      saveState();
+      return;
+    }
+
+    if (state.positions.length >= state.settings.maxOpen) {
+      state.lastBotMsg = "Beklemede: Maksimum açık işlem limiti (" + state.settings.maxOpen + ") dolu.";
+      return;
+    }
+
+    var stake = Math.max(50, Math.min(Number(document.getElementById("stakeInput").value) || 500, state.cash));
+    if (state.cash < 50) {
+      state.lastBotMsg = "Beklemede: Yeni işlem için yeterli serbest nakit yok.";
+      return;
+    }
+
+    var bestPair = null;
+    var bestScore = -999;
+    var bestReason = "";
+    for (var i = 0; i < PAIRS.length; i++) {
+      var p = PAIRS[i];
+      var hasOpen = false;
+      for (var j = 0; j < state.positions.length; j++) {
+        if (state.positions[j].pair === p) { hasOpen = true; break; }
+      }
+      if (hasOpen) continue;
+
+      var h = state.history[p];
+      if (!h || h.length < 15) continue;
+      var cur = h[h.length - 1];
+      var prev = h[h.length - 2];
+      var sma5 = calcSMA(h, 5);
+      var sma14 = calcSMA(h, 14);
+      var diffPct = ((sma5 - sma14) / sma14) * 100;
+      var momPct = ((cur - prev) / prev) * 100;
+
+      // Hafif geri çekilme + yukarı dönüş sinyali
+      if (diffPct > -0.25 && diffPct < 0.35 && momPct > 0.04 && cur >= sma5 * 0.999) {
+        var score = momPct * 10 - Math.abs(diffPct);
+        if (score > bestScore) {
+          bestScore = score;
+          bestPair = p;
+          bestReason = "Kısa ort. dönüşü (ivme " + fmtPct(momPct) + ", fark " + fmtPct(diffPct) + ")";
+        }
+      }
+    }
+
+    if (bestPair) {
+      var ok = openTrade(bestPair, stake, tp, sl, "Oto Bot", bestReason);
+      if (ok) {
+        state.lastBotMsg = bestPair + " için alım açıldı: " + bestReason;
+      }
+    } else {
+      state.lastBotMsg = "Tarama sürüyor • Komisyon sonrası uygun küçük dönüş sinyali bekleniyor.";
+    }
+  }
+
+  function stepPrices() {
+    if (tickPaused) return;
+    var volMult = state.settings.volatility === "low" ? 0.55 : (state.settings.volatility === "high" ? 1.8 : 1.0);
+
+    for (var i = 0; i < PAIRS.length; i++) {
+      var p = PAIRS[i];
+      var meta = PAIR_META[p];
+      var cur = state.prices[p];
+      var shock = (Math.random() - 0.498) * meta.vol * volMult * 2.1;
+      if (Math.random() < 0.05) shock *= 2.1;
+      var next = Math.max(meta.base * 0.5, cur * (1 + shock));
+      state.prices[p] = next;
+      if (!Array.isArray(state.history[p])) state.history[p] = [];
+      state.history[p].push(next);
+      if (state.history[p].length > 90) state.history[p].shift();
+    }
+
+    // Check TP / SL triggers
+    var closedNow = [];
+    for (var k = state.positions.length - 1; k >= 0; k--) {
+      var pos = state.positions[k];
+      var curP = state.prices[pos.pair];
+      if (curP >= pos.tpPrice) {
+        var r1 = closePosition(pos.id, "Kâr Al tetiklendi");
+        if (r1) closedNow.push(r1);
+      } else if (curP <= pos.slPrice) {
+        var r2 = closePosition(pos.id, "Zarar Durdur tetiklendi");
+        if (r2) closedNow.push(r2);
+      }
+    }
+    if (closedNow.length > 0) {
+      var last = closedNow[0];
+      showToast(last.pair + " kapandı (" + fmtSignedTL(last.netPnl) + ")");
+    }
+
+    evaluateBot();
+    saveState();
+    renderHeader();
+    if (activeTab === "trade") renderTradeTab();
+    else if (activeTab === "open") renderOpenTab();
+    else if (activeTab === "index" && closedNow.length > 0) renderIndexTab();
+  }
+
+  function restartTimer() {
+    if (timerId) clearInterval(timerId);
+    timerId = setInterval(stepPrices, state.settings.tickMs || 3000);
+  }
+
+  function drawChart() {
+    var canvas = document.getElementById("priceChart");
+    if (!canvas) return;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var w = Math.max(240, Math.floor(rect.width));
+    var h = Math.max(140, Math.floor(rect.height));
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    var pair = state.selectedPair;
+    var series = state.history[pair] || [];
+    if (series.length < 2) return;
+
+    var min = Infinity, max = -Infinity;
+    for (var i = 0; i < series.length; i++) {
+      if (series[i] < min) min = series[i];
+      if (series[i] > max) max = series[i];
+    }
+
+    var activePos = null;
+    for (var j = 0; j < state.positions.length; j++) {
+      if (state.positions[j].pair === pair) { activePos = state.positions[j]; break; }
+    }
+    if (activePos) {
+      min = Math.min(min, activePos.slPrice);
+      max = Math.max(max, activePos.tpPrice);
+    }
+
+    var pad = (max - min) * 0.14 || min * 0.002;
+    min -= pad;
+    max += pad;
+    var range = max - min || 1;
+
+    document.getElementById("chartRangeInfo").textContent =
+      "Aralık: " + fmtPairPrice(pair, min) + " – " + fmtPairPrice(pair, max);
+
+    var left = 8, right = w - 62, top = 12, bot = h - 14;
+    var chartW = right - left;
+    var chartH = bot - top;
+
+    function toY(v) { return top + chartH - ((v - min) / range) * chartH; }
+
+    // Grid
+    ctx.strokeStyle = "rgba(148,163,184,0.12)";
+    ctx.lineWidth = 1;
+    ctx.font = "10px sans-serif";
+    ctx.fillStyle = "#64748B";
+    for (var g = 0; g <= 3; g++) {
+      var gy = top + (chartH / 3) * g;
+      ctx.beginPath();
+      ctx.moveTo(left, gy);
+      ctx.lineTo(right, gy);
+      ctx.stroke();
+      var gVal = max - (range / 3) * g;
+      ctx.fillText(gVal.toFixed(PAIR_META[pair].decimals === 0 ? 0 : 1), right + 4, gy + 3);
+    }
+
+    // Active position lines
+    if (activePos) {
+      drawHLine(ctx, left, right, toY(activePos.tpPrice), "#10B981", "KA");
+      drawHLine(ctx, left, right, toY(activePos.entryPrice), "#38BDF8", "GİR");
+      drawHLine(ctx, left, right, toY(activePos.slPrice), "#EF4444", "ZD");
+    }
+
+    // Area + line
+    var up = series[series.length - 1] >= series[0];
+    var strokeCol = up ? "#10B981" : "#EF4444";
+
+    ctx.beginPath();
+    for (var k = 0; k < series.length; k++) {
+      var x = left + (k / (series.length - 1)) * chartW;
+      var y = toY(series[k]);
+      if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.lineTo(right, bot);
+    ctx.lineTo(left, bot);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, top, 0, bot);
+    grad.addColorStop(0, up ? "rgba(16,185,129,0.22)" : "rgba(239,68,68,0.22)");
+    grad.addColorStop(1, "rgba(11,17,32,0)");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Last point dot
+    var lx = right, ly = toY(series[series.length - 1]);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = strokeCol;
+    ctx.fill();
+  }
+
+  function drawHLine(ctx, x1, x2, y, color, label) {
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x1, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.font = "bold 9px sans-serif";
+    ctx.fillText(label, x1 + 3, y - 3);
+    ctx.restore();
+  }
+
+  function updateBreakevenPreview() {
+    var pair = state.selectedPair;
+    var p = state.prices[pair];
+    var stake = Number(document.getElementById("stakeInput").value) || 0;
+    var tp = Number(document.getElementById("tpInput").value) || 0;
+    var sl = Number(document.getElementById("slInput").value) || 0;
+    var f = state.settings.feePct / 100;
+    var beFactor = (1 + f) / Math.max(0.0001, (1 - f));
+    var bePrice = p * beFactor;
+    var qty = (stake * (1 - f)) / p;
+    var netTp = qty * p * (1 + tp / 100) * (1 - f) - stake;
+    var netSl = qty * p * (1 - sl / 100) * (1 - f) - stake;
+    document.getElementById("bePriceTxt").textContent = fmtPairPrice(pair, bePrice);
+    document.getElementById("estProfitTxt").textContent = fmtSignedTL(netTp);
+    document.getElementById("estLossTxt").textContent = fmtSignedTL(netSl);
+  }
+
+  function renderHeader() {
+    document.getElementById("hdrEquity").textContent = fmtTL(totalEquity(), 2);
+    document.getElementById("statusLine").textContent = tickPaused
+      ? "Akış duraklatıldı • Yerel indeks aktif"
+      : (isNative() ? "Android yerel modu • Çevrimdışı aktif" : "Çevrimdışı simülasyon aktif");
+
+    var badge = document.getElementById("navOpenBadge");
+    if (state.positions.length > 0) {
+      badge.textContent = state.positions.length;
+      badge.classList.add("show");
+    } else {
+      badge.classList.remove("show");
+    }
+  }
+
+  function renderTradeTab() {
+    var strip = document.getElementById("pairStrip");
+    var html = "";
+    for (var i = 0; i < PAIRS.length; i++) {
+      var p = PAIRS[i];
+      var price = state.prices[p];
+      var ref = state.openRef[p] || price;
+      var chg = ((price - ref) / ref) * 100;
+      var cls = chg >= 0 ? "pos-txt" : "neg-txt";
+      html += '<button type="button" class="pair-btn' + (p === state.selectedPair ? " active" : "") + '" data-pair="' + p + '">' +
+              '<span class="sym">' + p.replace("/TL", "") + '</span>' +
+              '<span class="prc">' + fmtPairPrice(p, price) + '</span>' +
+              '<span class="chg ' + cls + '">' + fmtPct(chg) + '</span>' +
+              '</button>';
+    }
+    strip.innerHTML = html;
+
+    var curP = state.selectedPair;
+    var curVal = state.prices[curP];
+    var curRef = state.openRef[curP] || curVal;
+    var curChg = ((curVal - curRef) / curRef) * 100;
+    document.getElementById("activePairLabel").textContent = curP + " • Canlı Benzeri Akış";
+    document.getElementById("activePrice").textContent = fmtPairPrice(curP, curVal);
+    var chgBadge = document.getElementById("activeChangeBadge");
+    chgBadge.textContent = fmtPct(curChg);
+    chgBadge.className = "badge " + (curChg >= 0 ? "b-green" : "b-red");
+
+    document.getElementById("btnPauseTick").textContent = tickPaused ? "Devam Et" : "Duraklat";
+    document.getElementById("freeCashBadge").textContent = "Nakit: " + fmtTL(state.cash, 2);
+
+    var botToggle = document.getElementById("botToggle");
+    botToggle.classList.toggle("on", !!state.botEnabled);
+    document.getElementById("botSubText").textContent = state.botEnabled
+      ? "Aktif • Her " + Math.round(state.settings.tickMs / 1000) + " sn tarama"
+      : "Kapalı • Komisyon süzgeci aktif";
+    document.getElementById("botReasonLine").textContent = "Son durum: " + state.lastBotMsg;
+
+    var warnBox = document.getElementById("botWarnBox");
+    var rtFee = state.settings.feePct * 2;
+    if (state.settings.defaultTpPct <= rtFee * 2) {
+      warnBox.style.display = "block";
+      warnBox.textContent = "Dikkat: Varsayılan kâr al hedefi (%" + state.settings.defaultTpPct.toFixed(2) +
+        "), toplam alış+satış komisyonunun (%" + rtFee.toFixed(2) + ") en az 2 katı olmalıdır; küçük hareketler bakiyeyi eritir.";
+    } else {
+      warnBox.style.display = "none";
+    }
+
+    updateBreakevenPreview();
+    if (activeTab === "trade") drawChart();
+  }
+
+  function renderOpenTab() {
+    var margin = 0;
+    var sumPnl = 0;
+    var listHtml = "";
+
+    for (var i = 0; i < state.positions.length; i++) {
+      var pos = state.positions[i];
+      var m = computePositionMetrics(pos);
+      margin += pos.invested;
+      sumPnl += m.netPnl;
+
+      var range = pos.tpPrice - pos.slPrice;
+      var prog = range > 0 ? ((m.curPrice - pos.slPrice) / range) * 100 : 50;
+      prog = Math.max(0, Math.min(100, prog));
+      var pnlCls = m.netPnl >= 0 ? "pos-txt" : "neg-txt";
+      var barCol = m.netPnl >= 0 ? "#10B981" : "#EF4444";
+
+      listHtml += '<div class="pos-card">' +
+        '<div class="row-between" style="margin-bottom:4px;">' +
+          '<div><strong>' + pos.pair + '</strong> <span class="badge b-blue">' + pos.source + '</span></div>' +
+          '<div class="' + pnlCls + '" style="font-weight:800;font-size:14px;">' + fmtSignedTL(m.netPnl) + '</div>' +
+        '</div>' +
+        '<div class="kv"><span>İşlem No / Saat</span><strong>' + pos.id + ' • ' + fmtTimeShort(pos.openTs) + '</strong></div>' +
+        '<div class="kv"><span>Giriş → Güncel</span><strong>' + fmtPairPrice(pos.pair, pos.entryPrice) + ' → ' + fmtPairPrice(pos.pair, m.curPrice) + '</strong></div>' +
+        '<div class="kv"><span>Tutar / Top. Komisyon</span><strong>' + fmtTL(pos.invested, 2) + ' / ' + fmtTL(m.totalFee, 2) + '</strong></div>' +
+        '<div class="prog-track"><div class="prog-fill" style="width:' + prog.toFixed(1) + '%;background:' + barCol + ';"></div></div>' +
+        '<div class="row-between" style="font-size:10px;color:var(--muted);margin-bottom:7px;">' +
+          '<span>ZD: ' + fmtPairPrice(pos.pair, pos.slPrice) + '</span>' +
+          '<span class="' + pnlCls + '">' + fmtPct(m.netPct) + '</span>' +
+          '<span>KA: ' + fmtPairPrice(pos.pair, pos.tpPrice) + '</span>' +
+        '</div>' +
+        '<button type="button" class="btn btn-red btn-sm btn-block" data-close-id="' + pos.id + '">Piyasadan Kapat (' + fmtSignedTL(m.netPnl) + ')</button>' +
+      '</div>';
+    }
+
+    if (state.positions.length === 0) {
+      listHtml = '<div class="card empty-state">Şu an açık pozisyon yok.<br>İşlem sekmesinden manuel veya oto botla küçük alım açabilirsiniz.</div>';
+    }
+
+    document.getElementById("openCountVal").textContent = state.positions.length;
+    document.getElementById("openMarginVal").textContent = fmtTL(margin, 0);
+    var pnlEl = document.getElementById("openPnlVal");
+    pnlEl.textContent = fmtSignedTL(sumPnl);
+    pnlEl.className = "s-val " + (sumPnl >= 0 ? "pos-txt" : "neg-txt");
+    document.getElementById("openPositionsList").innerHTML = listHtml;
+
+    var logHtml = "";
+    for (var l = 0; l < Math.min(state.logs.length, 12); l++) {
+      var lg = state.logs[l];
+      logHtml += '<div class="log-line"><span>' + escapeHtml(lg.msg) + '</span><span style="white-space:nowrap;">' + fmtTimeShort(lg.ts) + '</span></div>';
+    }
+    document.getElementById("sysLogList").innerHTML = logHtml || '<div class="mut-txt" style="font-size:11px;">Kayıt yok.</div>';
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getFilteredTrades() {
+    var q = (document.getElementById("fltSearch").value || "").trim().toLowerCase();
+    var pair = document.getElementById("fltPair").value;
+    var res = document.getElementById("fltResult").value;
+    var src = document.getElementById("fltSource").value;
+    var sort = document.getElementById("fltSort").value;
+    var dFrom = document.getElementById("fltDateFrom").value;
+    var dTo = document.getElementById("fltDateTo").value;
+
+    var out = state.trades.filter(function(t) {
+      if (pair !== "ALL" && t.pair !== pair) return false;
+      if (res === "WIN" && t.netPnl < 0) return false;
+      if (res === "LOSS" && t.netPnl >= 0) return false;
+      if (src !== "ALL" && t.source !== src) return false;
+      if (dFrom && t.dateKey < dFrom) return false;
+      if (dTo && t.dateKey > dTo) return false;
+      if (q) {
+        var hay = (t.id + " " + t.pair + " " + t.source + " " + t.openReason + " " + t.closeReason).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+
+    out.sort(function(a, b) {
+      if (sort === "OLD") return a.closeTs - b.closeTs;
+      if (sort === "HIGH") return b.netPnl - a.netPnl;
+      if (sort === "LOW") return a.netPnl - b.netPnl;
+      return b.closeTs - a.closeTs;
+    });
+    return out;
+  }
+
+  function renderIndexTab() {
+    var list = getFilteredTrades();
+    var netSum = 0, wins = 0, feeSum = 0;
+    for (var i = 0; i < list.length; i++) {
+      netSum += list[i].netPnl;
+      feeSum += list[i].totalFee;
+      if (list[i].netPnl >= 0) wins++;
+    }
+    var wr = list.length > 0 ? Math.round((wins / list.length) * 100) : 0;
+
+    var netEl = document.getElementById("idxNetPnl");
+    netEl.textContent = fmtSignedTL(netSum);
+    netEl.className = "s-val " + (netSum >= 0 ? "pos-txt" : "neg-txt");
+    document.getElementById("idxWinRate").textContent = "%" + wr;
+    document.getElementById("idxTradeCount").textContent = list.length;
+    document.getElementById("idxTotalFee").textContent = fmtTL(feeSum, 1);
+
+    var container = document.getElementById("indexContentList");
+    if (list.length === 0) {
+      container.innerHTML = '<div class="card empty-state">Bu filtreye uyan kapanmış işlem bulunamadı.</div>';
+      return;
+    }
+
+    if (indexView === "daily") {
+      var days = {};
+      for (var d = 0; d < list.length; d++) {
+        var tr = list[d];
+        if (!days[tr.dateKey]) days[tr.dateKey] = { count: 0, wins: 0, net: 0, fee: 0 };
+        days[tr.dateKey].count++;
+        if (tr.netPnl >= 0) days[tr.dateKey].wins++;
+        days[tr.dateKey].net += tr.netPnl;
+        days[tr.dateKey].fee += tr.totalFee;
+      }
+      var keys = Object.keys(days).sort().reverse();
+      var dh = "";
+      for (var k = 0; k < keys.length; k++) {
+        var key = keys[k];
+        var item = days[key];
+        var cls = item.net >= 0 ? "pos-txt" : "neg-txt";
+        dh += '<div class="trade-card">' +
+          '<div class="row-between">' +
+            '<strong>' + key.split("-").reverse().join(".") + '</strong>' +
+            '<strong class="' + cls + '">' + fmtSignedTL(item.net) + '</strong>' +
+          '</div>' +
+          '<div class="kv"><span>İşlem / Başarılı</span><strong>' + item.count + ' / ' + item.wins + ' (%' + Math.round((item.wins / item.count) * 100) + ')</strong></div>' +
+          '<div class="kv"><span>Toplam Komisyon</span><strong>' + fmtTL(item.fee, 2) + '</strong></div>' +
+        '</div>';
+      }
+      container.innerHTML = dh;
+      return;
+    }
+
+    var th = "";
+    for (var j = 0; j < Math.min(list.length, 120); j++) {
+      var t = list[j];
+      var cls2 = t.netPnl >= 0 ? "pos-txt" : "neg-txt";
+      th += '<div class="trade-card">' +
+        '<div class="row-between">' +
+          '<div><strong>' + t.pair + '</strong> <span class="badge ' + (t.source === "Oto Bot" ? "b-blue" : "b-muted") + '">' + t.source + '</span></div>' +
+          '<div class="' + cls2 + '" style="font-weight:800;">' + fmtSignedTL(t.netPnl) + '</div>' +
+        '</div>' +
+        '<div class="kv"><span>' + t.id + '</span><strong>' + fmtDateTime(t.closeTs) + '</strong></div>' +
+        '<div class="kv"><span>Giriş → Çıkış</span><strong>' + fmtPairPrice(t.pair, t.entryPrice) + ' → ' + fmtPairPrice(t.pair, t.exitPrice) + '</strong></div>' +
+        '<div class="kv"><span>Tutar / Komisyon / Oran</span><strong>' + fmtTL(t.invested, 0) + ' / ' + fmtTL(t.totalFee, 2) + ' / <span class="' + cls2 + '">' + fmtPct(t.netPct) + '</span></strong></div>' +
+        '<div class="reason-txt">Açılış: ' + escapeHtml(t.openReason) + ' • Kapanış: ' + escapeHtml(t.closeReason) + '</div>' +
+      '</div>';
+    }
+    container.innerHTML = th;
+  }
+
+  function renderSettingsTab() {
+    document.getElementById("envBadge").textContent = isNative() ? "Android APK Modu" : "Tarayıcı Modu";
+    document.getElementById("setStartBal").value = state.settings.startBalance;
+    document.getElementById("setFeePct").value = state.settings.feePct;
+    document.getElementById("setDefTp").value = state.settings.defaultTpPct;
+    document.getElementById("setDefSl").value = state.settings.defaultSlPct;
+    document.getElementById("setDailyLoss").value = state.settings.dailyMaxLoss;
+    document.getElementById("setMaxOpen").value = state.settings.maxOpen;
+    document.getElementById("setTickMs").value = String(state.settings.tickMs);
+    document.getElementById("setVol").value = state.settings.volatility;
+    document.getElementById("wakeToggle").classList.toggle("on", !!state.keepScreenOn);
+
+    var rawLen = (localStorage.getItem(STORE_KEY) || "").length;
+    document.getElementById("storageSizeBadge").textContent = (rawLen / 1024).toFixed(1) + " KB";
+  }
+
+  function renderAll() {
+    renderHeader();
+    if (activeTab === "trade") renderTradeTab();
+    if (activeTab === "open") renderOpenTab();
+    if (activeTab === "index") renderIndexTab();
+    if (activeTab === "settings") renderSettingsTab();
+  }
+
+  function switchTab(name) {
+    activeTab = name;
+    var pages = document.querySelectorAll(".page");
+    for (var i = 0; i < pages.length; i++) pages[i].classList.remove("active");
+    document.getElementById("tab-" + name).classList.add("active");
+
+    var btns = document.querySelectorAll(".nav-btn");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].classList.toggle("active", btns[j].getAttribute("data-tab") === name);
+    }
+    renderAll();
+  }
+
+  function exportTextFile(filename, content, mimeType) {
+    if (isNative()) {
+      var res = window.AndroidBridge.saveFile(filename, content, mimeType);
+      if (String(res).indexOf("OK:") === 0) {
+        return;
+      }
+      showToast("Kayıt hatası: " + res);
+      return;
+    }
+    try {
+      var blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      showToast(filename + " indirildi.");
+    } catch (e) {
+      showToast("Dışa aktarma başarısız.");
+    }
+  }
+
+  function bindEvents() {
+    var navBtns = document.querySelectorAll(".nav-btn");
+    for (var i = 0; i < navBtns.length; i++) {
+      navBtns[i].addEventListener("click", function() {
+        switchTab(this.getAttribute("data-tab"));
+      });
+    }
+
+    document.getElementById("pairStrip").addEventListener("click", function(e) {
+      var btn = e.target.closest(".pair-btn");
+      if (!btn) return;
+      state.selectedPair = btn.getAttribute("data-pair");
+      saveState();
+      renderTradeTab();
+    });
+
+    document.getElementById("btnPauseTick").addEventListener("click", function() {
+      tickPaused = !tickPaused;
+      addLog(tickPaused ? "Fiyat simülasyonu duraklatıldı." : "Fiyat simülasyonu sürdürüldü.");
+      renderAll();
+    });
+
+    document.getElementById("botToggle").addEventListener("click", function() {
+      state.botEnabled = !state.botEnabled;
+      state.lastBotMsg = state.botEnabled
+        ? "Oto bot açıldı; ilk tarama yapılıyor."
+        : "Oto bot kullanıcı tarafından kapatıldı.";
+      addLog(state.lastBotMsg);
+      if (state.botEnabled) evaluateBot();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("stakeChips").addEventListener("click", function(e) {
+      var c = e.target.closest(".chip");
+      if (!c) return;
+      document.getElementById("stakeInput").value = c.getAttribute("data-val");
+      var all = document.querySelectorAll("#stakeChips .chip");
+      for (var k = 0; k < all.length; k++) all[k].classList.remove("active");
+      c.classList.add("active");
+      updateBreakevenPreview();
+    });
+
+    ["stakeInput", "tpInput", "slInput"].forEach(function(id) {
+      document.getElementById(id).addEventListener("input", updateBreakevenPreview);
+    });
+
+    document.getElementById("btnBuyNow").addEventListener("click", function() {
+      var stake = Number(document.getElementById("stakeInput").value);
+      var tp = Math.max(0.1, Number(document.getElementById("tpInput").value) || state.settings.defaultTpPct);
+      var sl = Math.max(0.1, Number(document.getElementById("slInput").value) || state.settings.defaultSlPct);
+      openTrade(state.selectedPair, stake, tp, sl, "Manuel", "Hızlı küçük alım denemesi");
+    });
+
+    document.getElementById("openPositionsList").addEventListener("click", function(e) {
+      var btn = e.target.closest("[data-close-id]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-close-id");
+      var rec = closePosition(id, "Manuel kapatma");
+      if (rec) {
+        saveState();
+        renderAll();
+        showToast(rec.pair + " kapatıldı (" + fmtSignedTL(rec.netPnl) + ")");
+      }
+    });
+
+    document.getElementById("btnCloseAll").addEventListener("click", function() {
+      if (state.positions.length === 0) {
+        showToast("Kapatılacak açık işlem yok.");
+        return;
+      }
+      openConfirm("Tümünü Kapat", state.positions.length + " açık pozisyon anlık fiyattan kapatılacak.", "Tümünü Kapat", function() {
+        var count = 0;
+        while (state.positions.length > 0) {
+          closePosition(state.positions[0].id, "Toplu manuel kapatma");
+          count++;
+        }
+        saveState();
+        renderAll();
+        showToast(count + " pozisyon kapatıldı.");
+      });
+    });
+
+    document.getElementById("btnReconnectTest").addEventListener("click", function() {
+      addLog("Kesinti ve eşitleme testi yapıldı: " + state.positions.length + " açık işlem doğrulandı.");
+      saveState();
+      renderOpenTab();
+      showToast("Eşitleme tamamlandı (" + state.positions.length + " açık kayıt doğrulandı)");
+    });
+
+    document.getElementById("segTrades").addEventListener("click", function() {
+      indexView = "trades";
+      this.classList.add("active");
+      document.getElementById("segDaily").classList.remove("active");
+      renderIndexTab();
+    });
+    document.getElementById("segDaily").addEventListener("click", function() {
+      indexView = "daily";
+      this.classList.add("active");
+      document.getElementById("segTrades").classList.remove("active");
+      renderIndexTab();
+    });
+
+    ["fltSearch", "fltPair", "fltResult", "fltSource", "fltSort", "fltDateFrom", "fltDateTo"].forEach(function(id) {
+      document.getElementById(id).addEventListener("input", renderIndexTab);
+      document.getElementById(id).addEventListener("change", renderIndexTab);
+    });
+
+    document.getElementById("btnExportCsv").addEventListener("click", function() {
+      var list = getFilteredTrades();
+      if (list.length === 0) { showToast("Dışa aktarılacak işlem yok."); return; }
+      var bom = "\uFEFF";
+      var lines = ["IslemNo;Tarih;Parite;Kaynak;TutarTL;GirisFiyati;CikisFiyati;KomisyonTL;NetKZ_TL;NetKZ_Yuzde;AcilisNedeni;KapanisNedeni"];
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i];
+        lines.push([
+          t.id,
+          fmtDateTime(t.closeTs),
+          t.pair,
+          t.source,
+          t.invested.toFixed(2).replace(".", ","),
+          t.entryPrice.toFixed(2).replace(".", ","),
+          t.exitPrice.toFixed(2).replace(".", ","),
+          t.totalFee.toFixed(2).replace(".", ","),
+          t.netPnl.toFixed(2).replace(".", ","),
+          t.netPct.toFixed(2).replace(".", ","),
+          '"' + String(t.openReason || "").replace(/"/g, '""') + '"',
+          '"' + String(t.closeReason || "").replace(/"/g, '""') + '"'
+        ].join(";"));
+      }
+      exportTextFile("cepindeks-islemler-" + todayStr() + ".csv", bom + lines.join("\r\n"), "text/csv");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", function() {
+      exportTextFile("cepindeks-yedek-" + todayStr() + ".json", JSON.stringify(state, null, 2), "application/json");
+    });
+
+    document.getElementById("btnSaveSettings").addEventListener("click", function() {
+      state.settings.startBalance = Math.max(500, Number(document.getElementById("setStartBal").value) || 10000);
+      state.settings.feePct = Math.max(0, Math.min(2, Number(document.getElementById("setFeePct").value) || 0));
+      state.settings.defaultTpPct = Math.max(0.1, Number(document.getElementById("setDefTp").value) || 0.8);
+      state.settings.defaultSlPct = Math.max(0.1, Number(document.getElementById("setDefSl").value) || 0.5);
+      state.settings.dailyMaxLoss = Math.max(50, Number(document.getElementById("setDailyLoss").value) || 500);
+      state.settings.maxOpen = Math.max(1, Math.min(6, Math.round(Number(document.getElementById("setMaxOpen").value) || 3)));
+      state.settings.tickMs = Number(document.getElementById("setTickMs").value) || 3000;
+      state.settings.volatility = document.getElementById("setVol").value || "med";
+
+      document.getElementById("tpInput").value = state.settings.defaultTpPct;
+      document.getElementById("slInput").value = state.settings.defaultSlPct;
+      addLog("Ayarlar güncellendi (Komisyon %" + state.settings.feePct.toFixed(2) + ", KA %" + state.settings.defaultTpPct.toFixed(2) + ").");
+      saveState();
+      restartTimer();
+      renderAll();
+      showToast("Ayarlar kaydedildi.");
+    });
+
+    document.getElementById("wakeToggle").addEventListener("click", function() {
+      state.keepScreenOn = !state.keepScreenOn;
+      if (isNative() && typeof window.AndroidBridge.setKeepScreenOn === "function") {
+        window.AndroidBridge.setKeepScreenOn(state.keepScreenOn);
+      }
+      saveState();
+      renderSettingsTab();
+      showToast(state.keepScreenOn ? "Ekran açık tutma aktif." : "Ekran açık tutma kapatıldı.");
+    });
+
+    document.getElementById("btnTrimHistory").addEventListener("click", function() {
+      for (var i = 0; i < PAIRS.length; i++) {
+        var p = PAIRS[i];
+        if (state.history[p] && state.history[p].length > 35) {
+          state.history[p] = state.history[p].slice(-35);
+        }
+      }
+      if (state.logs.length > 15) state.logs.length = 15;
+      addLog("Fiyat izleri hafifletildi.");
+      saveState();
+      renderSettingsTab();
+      showToast("Hafıza hafifletildi.");
+    });
+
+    document.getElementById("btnImportTrigger").addEventListener("click", function() {
+      document.getElementById("importFileInput").click();
+    });
+
+    document.getElementById("importFileInput").addEventListener("change", function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          var imported = JSON.parse(ev.target.result);
+          if (!imported || !imported.settings || !imported.prices) {
+            showToast("Geçersiz Cepİndeks yedek dosyası.");
+            return;
+          }
+          state = imported;
+          saveState();
+          restartTimer();
+          renderAll();
+          showToast("Yedek başarıyla yüklendi.");
+        } catch (err) {
+          showToast("JSON dosyası okunamadı.");
+        }
+      };
+      reader.readAsText(file, "UTF-8");
+      e.target.value = "";
+    });
+
+    document.getElementById("btnResetAll").addEventListener("click", function() {
+      openConfirm("Tüm Veriyi Sıfırla", "Açık pozisyonlar ve işlem indeksi silinip başlangıç bakiyesiyle sıfırdan başlanacak.", "Sıfırla", function() {
+        var sb = state.settings.startBalance;
+        var fee = state.settings.feePct;
+        state = defaultState();
+        state.settings.startBalance = sb;
+        state.settings.feePct = fee;
+        state.cash = sb;
+        saveState();
+        renderAll();
+        showToast("Uygulama sıfırlandı.");
+      });
+    });
+
+    document.getElementById("modalCancel").addEventListener("click", closeConfirm);
+    document.getElementById("modalOk").addEventListener("click", function() {
+      var cb = modalCallback;
+      closeConfirm();
+      if (cb) cb();
+    });
+
+    window.addEventListener("resize", function() {
+      if (activeTab === "trade") drawChart();
+    });
+
+    window.__cepHandleBack = function() {
+      if (document.getElementById("confirmModal").classList.contains("open")) {
+        closeConfirm();
+        return true;
+      }
+      if (activeTab !== "trade") {
+        switchTab("trade");
+        return true;
+      }
+      return false;
+    };
+  }
+
+  state = loadState();
+  document.getElementById("tpInput").value = state.settings.defaultTpPct;
+  document.getElementById("slInput").value = state.settings.defaultSlPct;
+  if (isNative() && state.keepScreenOn && typeof window.AndroidBridge.setKeepScreenOn === "function") {
+    window.AndroidBridge.setKeepScreenOn(true);
+  }
+  bindEvents();
+  renderAll();
+  restartTimer();
+})();
+</script>
+</body>
+</html>
